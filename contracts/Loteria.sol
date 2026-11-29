@@ -101,6 +101,10 @@ contract Loteria is Ownable, ReentrancyGuard, Pausable {
     uint256 public totalBoletosVendidos;
     uint256 public totalLOTRecaudado;
 
+    // MEJORA 5: participantes unicos (direcciones distintas que compraron)
+    uint256 public totalParticipantes;
+    mapping(address => bool) public yaParticipo;
+
     event BoletosComprados(
         address indexed comprador,
         uint256 cantidad,
@@ -192,6 +196,12 @@ contract Loteria is Ownable, ReentrancyGuard, Pausable {
             "No se pudieron transferir los LOT"
         );
 
+        // MEJORA 5: registrar participante unico (solo la primera vez)
+        if (!yaParticipo[msg.sender]) {
+            yaParticipo[msg.sender] = true;
+            totalParticipantes++;
+        }
+
         for (uint256 i = 0; i < cantidad; i++) {
             uint256 numero = siguienteBoleto;
             boletos[numero] = Boleto({numero: numero, comprador: msg.sender});
@@ -217,7 +227,8 @@ contract Loteria is Ownable, ReentrancyGuard, Pausable {
     }
 
     // SOLO ACADEMICO: block.prevrandao y block.timestamp NO son seguros.
-    function sortearGanador() external onlyOwner nonReentrant whenNotPaused {
+    // Se puede sortear aunque las ventas esten pausadas (pausar = cerrar ventas).
+    function sortearGanador() external onlyOwner nonReentrant {
         require(!sorteoRealizado, "Sorteo ya realizado");
 
         uint256 cantidadBoletos = siguienteBoleto - 1;
