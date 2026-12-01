@@ -1,63 +1,28 @@
-DAPP DE LOTERIA DESCENTRALIZADA - SMART CONTRACTS (UdeA - Blockchain)
-=====================================================================
-Proyecto academico. NO usar en Mainnet ni con dinero real.
-La seleccion del ganador usa datos del bloque (block.prevrandao, timestamp,
-number): es pseudoaleatoria y NO es segura para una loteria real.
+REMIX DEFAULT WORKSPACE
 
-ARCHIVO
--------
-contracts/Loteria.sol  ->  contiene los 3 contratos:
-  1. LoteriaToken (ERC-20)  : compra de LOT con ETH (1 LOT = 0.001 ETH). Sin devolucion.
-  2. BoletoNFT (ERC-721)    : un NFT por boleto; solo el owner (Loteria) puede mintear.
-  3. Loteria                : compra de boletos, premio acumulado, sorteo y pago.
+Remix default workspace is present when:
+i. Remix loads for the very first time 
+ii. A new workspace is created with 'Default' template
+iii. There are no files existing in the File Explorer
 
-Dependencias: OpenZeppelin Contracts 5.7.0 (importadas desde Remix).
-Compilador: Solidity 0.8.20 o superior.
+This workspace contains 3 directories:
 
-DESPLIEGUE EN SEPOLIA (Remix: Deploy & Run -> Injected Provider - MetaMask)
----------------------------------------------------------------------------
-1. Desplegar LoteriaToken.
-2. Desplegar BoletoNFT.
-3. Desplegar Loteria(direccionToken, direccionNFT).
-4. Con la MISMA cuenta que desplegó BoletoNFT: BoletoNFT.transferOwnership(direccionLoteria).
-5. Verificar BoletoNFT.owner() == direccionLoteria.
-6. Copiar las 3 direcciones en FrontendBlockchain/src/contracts.js.
+1. 'contracts': Holds three contracts with increasing levels of complexity.
+2. 'scripts': Contains four typescript files to deploy a contract. It is explained below.
+3. 'tests': Contains one Solidity test file for 'Ballot' contract & one JS test file for 'Storage' contract.
 
-DIRECCIONES DESPLEGADAS EN SEPOLIA  (completar tras el despliegue)
-------------------------------------------------------------------
-LoteriaToken : 0x...
-BoletoNFT    : 0x...
-Loteria      : 0x...
+SCRIPTS
 
-MEJORAS FUNCIONALES DEL EQUIPO
-------------------------------
-1. Precio de boleto configurable  : setPrecioBoleto(uint) [onlyOwner]. Getter: precioBoletoTokens().
-2. Limite acumulado por usuario   : maxBoletosPorUsuario + setMaxBoletosPorUsuario(uint) [onlyOwner];
-                                    comprarBoletos revierte con "Excede el maximo de boletos por usuario".
-3. Pausar / reanudar ventas       : pausar() / reanudar() [onlyOwner]; con pausa no se compran boletos.
-                                    El sorteo SI se puede ejecutar en pausa (pausar = cerrar ventas).
-4. Estadisticas                   : totalBoletosVendidos, totalLOTRecaudado.
-5. Participantes unicos           : totalParticipantes (+ yaParticipo). Es la mejora que se
-                                    muestra en el frontend (src/mejora.js).
+The 'scripts' folder has two typescript files which help to deploy the 'Storage' contract using 'ethers.js' libraries.
 
-SEGURIDAD IMPLEMENTADA
-----------------------
-- onlyOwner en funciones administrativas y en BoletoNFT.crearBoleto.
-- nonReentrant en comprarBoletos y sortearGanador.
-- Sorteo de una sola ronda: sorteoRealizado impide pagar dos veces el premio.
-- Patron checks-effects-interactions: el estado se actualiza antes de transferir el premio.
-- Sorteo imposible sin boletos vendidos.
+For the deployment of any other contract, just update the contract name from 'Storage' to the desired contract and provide constructor arguments accordingly 
+in the file `deploy_with_ethers.ts`
 
-PRUEBAS FUNCIONALES A EJECUTAR EN REMIX (VM) ANTES DE DESPLEGAR
----------------------------------------------------------------
-[ ] comprarTokens con ETH exacto -> balance LOT correcto; con ETH incorrecto -> revierte.
-[ ] comprarBoletos sin approve -> revierte "Allowance insuficiente".
-[ ] comprarBoletos sin transferOwnership del NFT -> revierte.
-[ ] comprarBoletos valido -> NFT emitido, premioAcumulado y totalParticipantes actualizados.
-[ ] Segunda compra del mismo usuario -> totalParticipantes sigue igual.
-[ ] Superar maxBoletosPorUsuario -> revierte.
-[ ] pausar() -> comprarBoletos revierte; reanudar() -> vuelve a funcionar.
-[ ] sortearGanador desde cuenta no owner -> revierte.
-[ ] sortearGanador sin boletos -> revierte.
-[ ] sortearGanador valido -> premio pagado al titular del NFT ganador.
-[ ] segundo sortearGanador -> revierte "Sorteo ya realizado".
+In the 'tests' folder there is a script containing Mocha-Chai unit tests for 'Storage' contract.
+
+To run a script, right click on file name in the file explorer and click 'Run'. Remember, Solidity file must already be compiled.
+Output from script will appear in remix terminal.
+
+Please note, require/import is supported in a limited manner for Remix supported modules.
+For now, modules supported by Remix are ethers, swarmgw, chai, multihashes, remix and hardhat only for hardhat.ethers object/plugin.
+For unsupported modules, an error like this will be thrown: '<module_name> module require is not supported by Remix Web3' will be shown.
